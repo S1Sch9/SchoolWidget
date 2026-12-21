@@ -17,7 +17,7 @@ The companion app supports:
 2. Lesson title, start time, end time, room and optional note.
 3. Add, edit, delete and reorder.
 4. Copy a day to another weekday.
-5. Empty days and one-off date overrides.
+5. Empty days. One-off date overrides are planned for a later version.
 6. Import image/PDF as a proposed schedule. OCR results must be shown as editable draft rows. The user confirms before any data is saved.
 7. Manual correction is always available; OCR is never treated as authoritative.
 
@@ -36,6 +36,11 @@ The companion app supports:
 - Use semantic system colors and Dynamic Type.
 - Avoid excessive gradients, decorative icons, fake glass effects, oversized empty hero areas and arbitrary accent colors.
 - Current lesson is emphasized with a subtle system tint; all other lessons remain easy to scan.
+
+## Current implementation boundary
+
+- Implemented in the first source version: weekly timetable editor, image OCR draft review, copy-day workflow, appearance setting, shared local storage and small/medium/large widgets.
+- Not implemented yet: PDF import, one-off date overrides, iCloud sync, and polished conflict resolution for overlapping lessons.
 
 ## Privacy and reliability
 
