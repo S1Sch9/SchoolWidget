@@ -106,11 +106,11 @@ function lessonStatus(lessons) {
   if (next >= 0) return { label: current < 0 && lessons.some(x=>m>=minutes(x.end)) ? "ПЕРЕМЕНА" : "ДАЛЬШЕ ПО РАСПИСАНИЮ", index:next };
   return { label: lessons.length ? "УРОКИ ЗАКОНЧИЛИСЬ" : "СЕГОДНЯ БЕЗ УРОКОВ", index:-1 };
 }
-function addLessonRow(stack, x, highlight) {
-  const row = stack.addStack(); row.layoutHorizontally(); row.centerAlignContent(); row.spacing = 7;
-  const time = row.addText(x.start); time.font = Font.semiboldSystemFont(11); time.textColor = Color.gray(); time.minimumScaleFactor = 0.8;
-  const name = row.addText(x.subject); name.font = Font.mediumSystemFont(12); name.textColor = highlight ? Color.white() : Color.dynamic(new Color("#202027"), new Color("#f4f4f6")); name.lineLimit = 1; name.minimumScaleFactor = 0.7;
-  if (x.room) { const room = row.addText(x.room); room.font = Font.systemFont(10); room.textColor = highlight ? new Color("#ffffff",0.75) : Color.gray(); }
+function addLessonRow(stack, x, highlight, compact) {
+  const row = stack.addStack(); row.layoutHorizontally(); row.centerAlignContent(); row.spacing = compact ? 5 : 7;
+  const time = row.addText(x.start); time.font = Font.semiboldSystemFont(compact ? 9 : 11); time.textColor = Color.gray(); time.minimumScaleFactor = 0.8;
+  const name = row.addText(x.subject); name.font = Font.mediumSystemFont(compact ? 10 : 12); name.textColor = highlight ? Color.white() : Color.dynamic(new Color("#202027"), new Color("#f4f4f6")); name.lineLimit = 1; name.minimumScaleFactor = 0.65;
+  if (x.room) { const room = row.addText(x.room); room.font = Font.systemFont(compact ? 8 : 10); room.textColor = highlight ? new Color("#ffffff",0.75) : Color.gray(); }
 }
 async function makeWidget() {
   const schedule = loadSchedule();
@@ -131,16 +131,17 @@ async function makeWidget() {
     const empty = w.addText("На сегодня уроков нет"); empty.font = Font.semiboldSystemFont(15); empty.textColor = Color.dynamic(new Color("#22222a"), new Color("#f4f4f6"));
   } else {
     const family = config.widgetFamily || "large";
-    const max = family === "large" ? 12 : family === "medium" ? 4 : 1;
+    const max = family === "large" ? lessons.length : family === "medium" ? 4 : 1;
     const visible = lessons.slice(0,max);
+    const compact = family === "large" && lessons.length > 9;
     for (let i=0;i<visible.length;i++) {
       const x = visible[i];
       const isCurrent = i === status.index && status.label === "СЕЙЧАС УРОК";
       if (isCurrent) {
         const pill = w.addStack(); pill.backgroundColor = new Color("#a1001f"); pill.cornerRadius = 7; pill.setPadding(5,7,5,7);
-        addLessonRow(pill,x,true);
-      } else addLessonRow(w,x,false);
-      if (i !== visible.length-1) w.addSpacer(family === "large" ? 5 : 7);
+        addLessonRow(pill,x,true,compact);
+      } else addLessonRow(w,x,false,compact);
+      if (i !== visible.length-1) w.addSpacer(compact ? 2 : family === "large" ? 5 : 7);
     }
     if (lessons.length > visible.length) {
       w.addSpacer(4); const more = w.addText("Ещё " + (lessons.length-visible.length) + " урок(ов)"); more.font = Font.systemFont(10); more.textColor = Color.gray();
