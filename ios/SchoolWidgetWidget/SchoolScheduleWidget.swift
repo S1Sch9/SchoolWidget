@@ -59,10 +59,21 @@ private struct ScheduleWidgetView: View {
         return lessons.first { $0.startMinutes <= minute && minute < $0.endMinutes }
     }
 
-    private var nextLesson: Lesson? {
-        let minute = Calendar.current.component(.hour, from: entry.date) * 60 +
+    private var currentMinute: Int {
+        Calendar.current.component(.hour, from: entry.date) * 60 +
             Calendar.current.component(.minute, from: entry.date)
-        return lessons.first { $0.startMinutes > minute }
+    }
+
+    private var nextLesson: Lesson? {
+        lessons.first { $0.startMinutes > currentMinute }
+    }
+
+    private var statusLabel: String {
+        if currentLesson != nil { return "Сейчас урок" }
+        if lessons.isEmpty { return "Нет расписания" }
+        if nextLesson == nil { return "Уроки закончились" }
+        if currentMinute < (lessons.first?.startMinutes ?? 0) { return "До начала" }
+        return "Перерыв"
     }
 
     var body: some View {
@@ -163,7 +174,7 @@ private struct ScheduleWidgetView: View {
                 .font(.headline)
                 .lineLimit(1)
             Spacer()
-            Text(currentLesson == nil ? (nextLesson == nil ? "День" : "Перерыв") : "Урок")
+            Text(statusLabel)
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(.secondary)
         }
