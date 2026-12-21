@@ -1,48 +1,30 @@
 # SchoolWidget
 
-A native iOS school timetable app and home-screen widget.
+A personal iPhone school timetable and home-screen widget. The zero-cost, one-device version uses Scriptable and stores the timetable locally on the iPhone.
 
-**Core product rule:** the widget must make the complete timetable for the selected day visible. It must not be limited to the current or next lesson.
+## Recommended setup: free, one iPhone, no Mac
 
-## Product direction
+For immediate use, use the Scriptable version in `ios/Scriptable/SchoolSchedule.js`.
 
-- Native SwiftUI app + WidgetKit extension.
-- User-owned timetable: no dependency on a school portal.
-- Add, edit and delete lessons for each weekday; lessons are automatically sorted by start time.
-- Set lesson name, start/end time, room and optional note.
-- Copy one day's timetable to another day.
-- Choose system, light or dark appearance in app settings.
-- Import a timetable photo from Photos using on-device Vision text recognition; detected rows are drafts that the user reviews and confirms before saving.
-- Show the full day in the medium/large widget layouts; compact layouts show as much as fits and provide a clear route to the full schedule.
-- Highlight the current lesson or break, and identify the next lesson.
-- Respect iOS light/dark appearance and Dynamic Type.
-- Use an App Group to share schedule data between the app and widget extension.
-
-## Important iOS limitation
-
-WidgetKit controls refresh timing. The implementation must not promise a guaranteed second-by-second refresh. Use timeline entries around lesson transitions and SwiftUI relative-date text where appropriate; always show the scheduled time as the reliable source of truth.
-
-## Planned structure
-
-- `ios/SchoolWidget/` — SwiftUI app and timetable editor.
-- `ios/SchoolWidgetWidget/` — WidgetKit extension.
-- `project.yml` — XcodeGen project definition.
-- `docs/PRODUCT_SPEC.md` — product and interaction requirements.
-
-## Build status
-
-This repository is the source-code foundation. A native iOS build, signing and installation require Xcode on macOS (or a macOS cloud build environment). The Xcode project is generated in CI with XcodeGen and the app/widget have passed an iOS Simulator build. Device installation still requires Apple signing and provisioning. A native iOS build and device installation require Xcode on macOS (or a macOS cloud build environment).
-
-## Initial setup decisions
-
+- No server, account, subscription, database or cloud sync.
+- The timetable is saved locally inside Scriptable on this iPhone.
+- Edit all seven weekdays in a simple visual editor.
+- Add lesson name, start/end time and optional classroom.
+- The large widget lists the day's lessons; the current lesson is highlighted.
+- The widget also has medium and small layouts.
 - No school portal integration is required.
-- The timetable is private user data stored locally by default.
-- Import from an image is an assisted draft workflow, not silent automatic saving.
-- Example lesson data must always be clearly marked as sample data.
 
+**Setup:** see [the short iPhone setup guide](docs/SCRIPTABLE-SETUP.md).
 
-## Current MVP and roadmap
+Scriptable is listed as free on the App Store and requires iOS 17 or later. It has optional in-app tips, which are not needed for this project.
 
-Implemented: weekly schedule editing, photo OCR draft review, copy-day, appearance settings, App Group storage, and WidgetKit small/medium/large layouts. The large widget is the full-day view.
+## Native Swift version
 
-Planned next: PDF import, one-off date overrides, iCloud sync, more robust OCR for varied timetable layouts, and signed device distribution.
+The repository also contains a native SwiftUI app and WidgetKit extension under `ios/SchoolWidget/` and `ios/SchoolWidgetWidget/`. This is a longer-term native implementation. Building for the iOS Simulator is automated in GitHub Actions, but installing a signed native app on a physical iPhone requires Apple signing/provisioning and a macOS/Xcode environment. That is why the Scriptable version is the practical zero-budget route for one device.
+
+## Product rules
+
+- The timetable belongs to the user; no school portal dependency.
+- The full daily schedule should be visible in the large widget.
+- Widget refresh timing is controlled by iOS; do not promise second-by-second updates.
+- No paid infrastructure or mandatory purchases.
