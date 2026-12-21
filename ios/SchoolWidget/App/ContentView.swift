@@ -5,6 +5,7 @@ struct ContentView: View {
     @State private var timetable = ScheduleStore.load()
     @State private var selectedDay = Timetable.weekday(for: .now)
     @State private var showingEditor = false
+    @State private var showingImport = false
     @State private var editingLesson: Lesson?
 
     private var day: DaySchedule {
@@ -66,7 +67,13 @@ struct ContentView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     EditButton()
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button {
+                        showingImport = true
+                    } label: {
+                        Image(systemName: "photo")
+                    }
+                    .accessibilityLabel("Загрузить расписание с фото")
                     Button {
                         editingLesson = nil
                         showingEditor = true
@@ -82,8 +89,15 @@ struct ContentView: View {
                     onSave: saveLesson
                 )
             }
+            .sheet(isPresented: $showingImport) {
+                ScheduleImportSheet { importedLessons in
+                    var updated = day
+                    updated.lessons.append(contentsOf: importedLessons)
+                    timetable.set(updated)
+                    persist()
+                }
+            }
         }
-        .onChange(of: selectedDay) { _, _ in }
     }
 
     private var dayPicker: some View {
