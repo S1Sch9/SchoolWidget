@@ -9,6 +9,16 @@ struct ContentView: View {
     @State private var showingCopy = false
     @State private var showingSettings = false
     @State private var editingLesson: Lesson?
+    @AppStorage("appearanceMode", store: UserDefaults(suiteName: ScheduleStore.appGroup))
+    private var appearanceMode = "system"
+
+    private var preferredScheme: ColorScheme? {
+        switch appearanceMode {
+        case "light": return .light
+        case "dark": return .dark
+        default: return nil
+        }
+    }
 
     private var day: DaySchedule {
         timetable.schedule(for: selectedDay)
@@ -129,6 +139,7 @@ struct ContentView: View {
                 AppSettingsSheet()
             }
         }
+        .preferredColorScheme(preferredScheme)
     }
 
     private var dayPicker: some View {
