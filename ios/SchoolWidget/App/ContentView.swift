@@ -8,6 +8,7 @@ struct ContentView: View {
     @State private var showingImport = false
     @State private var showingCopy = false
     @State private var showingSettings = false
+    @State private var showingOverlapWarning = false
     @State private var editingLesson: Lesson?
     @AppStorage("appearanceMode", store: UserDefaults(suiteName: ScheduleStore.appGroup))
     private var appearanceMode = "system"
@@ -69,16 +70,12 @@ struct ContentView: View {
                                 }
                             }
                         }
-                        .onMove(perform: moveLessons)
                     }
                     .listStyle(.insetGrouped)
                 }
             }
             .navigationTitle("Расписание")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    EditButton()
-                }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Menu {
                         Button {
@@ -138,6 +135,11 @@ struct ContentView: View {
             .sheet(isPresented: $showingSettings) {
                 AppSettingsSheet()
             }
+            .alert("Проверьте время уроков", isPresented: $showingOverlapWarning) {
+                Button("Понятно", role: .cancel) { }
+            } message: {
+                Text("Некоторые уроки пересекаются по времени. Проверьте начало и окончание занятий.")
+            }
         }
         .preferredColorScheme(preferredScheme)
     }
@@ -175,19 +177,12 @@ struct ContentView: View {
         updated.lessons.append(lesson)
         timetable.set(updated)
         persist()
+        if updated.hasOverlaps { showingOverlapWarning = true }
     }
 
     private func delete(_ lesson: Lesson) {
         var updated = day
         updated.lessons.removeAll { $0.id == lesson.id }
-        timetable.set(updated)
-        persist()
-    }
-
-    private func moveLessons(from source: IndexSet, to destination: Int) {
-        var updated = day
-        updated.lessons = updated.sortedLessons
-        updated.lessons.move(fromOffsets: source, toOffset: destination)
         timetable.set(updated)
         persist()
     }
