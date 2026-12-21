@@ -33,7 +33,7 @@ struct DaySchedule: Codable, Hashable {
 
     var hasOverlaps: Bool {
         let items = sortedLessons
-        return zip(items, items.dropFirst()).contains { $0.endMinutes > $1.startMinutes }
+        return zip(items, items.dropFirst()).contains { pair in pair.0.endMinutes > pair.1.startMinutes }
     }
 }
 
