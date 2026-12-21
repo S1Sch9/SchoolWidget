@@ -73,20 +73,20 @@ async function editSchedule() {
       data.days[k]=data.days[k].filter(x=>x.subject.trim()).map(x=>({...x,subject:x.subject.trim()})).sort((a,b)=>a.start.localeCompare(b.start));
       for(const x of data.days[k]){if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(x.start)||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(x.end)||x.start>=x.end){alert("Проверь время уроков: начало должно быть раньше окончания.");return;}}
     }
-    completion(JSON.stringify(data));
+    window.__scheduleData = data;
+    window.__saveToHost();
     document.querySelector(".save").textContent="Сохранено ✓";
   }
-  function cancel(){completion("CANCEL");}
+  function cancel(){window.__cancelToHost();}
   render();
   </script></body></html>`;
   const web = new WebView();
   await web.loadHTML(html);
-  const resultPromise = web.evaluateJavaScript("window.__readyForSave = true; window.addEventListener('load',()=>{});", false);
-  await resultPromise;
-  const responsePromise = web.evaluateJavaScript("new Promise(()=>{})", false).catch(()=>null);
-  // Register the completion callback before presenting the editor.
-  const savePromise = web.evaluateJavaScript("completion('WAITING')", true);
-  // The page can now call the Scriptable completion callback after the user taps Save.
+  // Register callbacks before showing the editor. Save/Cancel resolves this promise.
+  const savePromise = web.evaluateJavaScript(
+    "window.__saveToHost = () => completion(JSON.stringify(window.__scheduleData)); window.__cancelToHost = () => completion('CANCEL');",
+    true
+  );
   await web.present(true);
   let result;
   try { result = await savePromise; } catch (e) { result = null; }
