@@ -13,6 +13,8 @@ targets:
     platform: iOS
     sources:
       - path: ios/SchoolWidget
+        excludes:
+          - "**/*.entitlements"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.s1sch9.schoolwidget
