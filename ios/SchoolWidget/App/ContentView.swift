@@ -117,6 +117,7 @@ struct ContentView: View {
                     updated.lessons.append(contentsOf: importedLessons)
                     timetable.set(updated)
                     persist()
+                    if updated.hasOverlaps { showingOverlapWarning = true }
                 }
             }
             .sheet(isPresented: $showingCopy) {
