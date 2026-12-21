@@ -6,6 +6,8 @@ struct ContentView: View {
     @State private var selectedDay = Timetable.weekday(for: .now)
     @State private var showingEditor = false
     @State private var showingImport = false
+    @State private var showingCopy = false
+    @State private var showingSettings = false
     @State private var editingLesson: Lesson?
 
     private var day: DaySchedule {
@@ -68,12 +70,25 @@ struct ContentView: View {
                     EditButton()
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button {
-                        showingImport = true
+                    Menu {
+                        Button {
+                            showingImport = true
+                        } label: {
+                            Label("Загрузить с фото", systemImage: "photo")
+                        }
+                        Button {
+                            showingCopy = true
+                        } label: {
+                            Label("Скопировать день", systemImage: "doc.on.doc")
+                        }
+                        Button {
+                            showingSettings = true
+                        } label: {
+                            Label("Настройки", systemImage: "gearshape")
+                        }
                     } label: {
-                        Image(systemName: "photo")
+                        Image(systemName: "ellipsis.circle")
                     }
-                    .accessibilityLabel("Загрузить расписание с фото")
                     Button {
                         editingLesson = nil
                         showingEditor = true
@@ -96,6 +111,22 @@ struct ContentView: View {
                     timetable.set(updated)
                     persist()
                 }
+            }
+            .sheet(isPresented: $showingCopy) {
+                CopyDaySheet(sourceDay: selectedDay) { destination in
+                    var copied = day
+                    copied.weekday = destination
+                    copied.lessons = day.sortedLessons.map { lesson in
+                        var copy = lesson
+                        copy.id = UUID()
+                        return copy
+                    }
+                    timetable.set(copied)
+                    persist()
+                }
+            }
+            .sheet(isPresented: $showingSettings) {
+                AppSettingsSheet()
             }
         }
     }
@@ -225,5 +256,90 @@ private struct LessonEditorSheet: View {
     private static func minutes(from date: Date) -> Int {
         let components = Calendar.current.dateComponents([.hour, .minute], from: date)
         return (components.hour ?? 0) * 60 + (components.minute ?? 0)
+    }
+}
+
+
+private struct CopyDaySheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let sourceDay: Int
+    let onCopy: (Int) -> Void
+    @State private var destinationDay = 1
+
+    private let names = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"]
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Копировать \(names[sourceDay - 1]) в") {
+                    Picker("День недели", selection: $destinationDay) {
+                        ForEach(1...7, id: \.self) { day in
+                            if day != sourceDay {
+                                Text(names[day - 1]).tag(day)
+                            }
+                        }
+                    }
+                }
+                Section {
+                    Text("Текущее расписание выбранного дня будет заменено копией.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle("Копировать день")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Отмена") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Скопировать") {
+                        onCopy(destinationDay)
+                        dismiss()
+                    }
+                }
+            }
+            .onAppear {
+                destinationDay = sourceDay == 1 ? 2 : 1
+            }
+        }
+    }
+}
+
+private struct AppSettingsSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("appearanceMode", store: UserDefaults(suiteName: ScheduleStore.appGroup))
+    private var appearanceMode = "system"
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Оформление") {
+                    Picker("Тема приложения", selection: $appearanceMode) {
+                        Text("Как в iOS").tag("system")
+                        Text("Светлая").tag("light")
+                        Text("Тёмная").tag("dark")
+                    }
+                    .pickerStyle(.inline)
+                }
+                Section("Виджет") {
+                    Text("Виджет автоматически следует оформлению iOS. Для полного расписания используйте большой размер.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                Section("Данные") {
+                    Text("Расписание хранится локально на устройстве. Для работы виджета приложение и расширение используют общую группу данных.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle("Настройки")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Готово") { dismiss() }
+                }
+            }
+        }
     }
 }
