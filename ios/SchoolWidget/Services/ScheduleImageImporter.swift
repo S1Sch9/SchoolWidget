@@ -54,7 +54,8 @@ enum ScheduleImageImporter {
             let parts = remainder.split(separator: " ").map(String.init)
             let possibleRoom = parts.last ?? ""
             let roomLooksNumeric = possibleRoom.range(of: #"^[0-9А-Яа-я-]+$"#, options: .regularExpression) != nil
-            let titleParts = roomLooksNumeric ? parts.dropLast() : parts[...]
+            var titleParts = parts
+            if roomLooksNumeric { titleParts.removeLast() }
             let title = titleParts.joined(separator: " ").trimmingCharacters(in: .whitespaces)
             guard !title.isEmpty else { return nil }
 
