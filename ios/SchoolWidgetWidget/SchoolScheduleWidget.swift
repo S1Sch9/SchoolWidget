@@ -80,7 +80,7 @@ private struct ScheduleWidgetView: View {
     }
 
     private var fullDay: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 3) {
             header
             if lessons.isEmpty {
                 emptyState
@@ -171,29 +171,29 @@ private struct ScheduleWidgetView: View {
 
     private func lessonRow(_ lesson: Lesson, number: Int, compact: Bool) -> some View {
         let isCurrent = currentLesson?.id == lesson.id
-        return HStack(spacing: 8) {
+        return HStack(spacing: 6) {
             Text("\(number)")
-                .font(.caption.weight(.semibold))
+                .font(.caption2.weight(.semibold))
                 .foregroundStyle(.secondary)
-                .frame(width: 18)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(lesson.title)
-                    .font(.subheadline.weight(isCurrent ? .semibold : .regular))
-                    .lineLimit(1)
-                Text("\(lesson.startTime)–\(lesson.endTime)")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 4)
+                .frame(width: 14)
+            Text(lesson.title)
+                .font(.caption.weight(isCurrent ? .semibold : .regular))
+                .lineLimit(1)
+            Spacer(minLength: 2)
+            Text("\(lesson.startTime)–\(lesson.endTime)")
+                .font(.caption2.monospacedDigit())
+                .foregroundStyle(.secondary)
+                .fixedSize()
             if !lesson.room.isEmpty {
                 Text(lesson.room)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+                    .frame(maxWidth: 42, alignment: .trailing)
             }
         }
         .padding(.vertical, compact ? 1 : 0)
-        .padding(.horizontal, isCurrent ? 6 : 0)
+        .padding(.horizontal, isCurrent ? 5 : 0)
         .background(isCurrent ? Color.accentColor.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 7))
     }
 
