@@ -204,8 +204,8 @@ private struct ScheduleWidgetView: View {
             Text("Откройте приложение и добавьте уроки на этот день.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+            Spacer(minLength: 0)
         }
-        Spacer(minLength: 0)
     }
 }
 
